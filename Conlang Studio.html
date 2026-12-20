@@ -1,0 +1,58 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Conlang Studio</title>
+<meta name="claude:search" content="A dictionary and alphabet workspace for a constructed language with a custom runic script. Browse, search, add and edit words, view the 23-letter alphabet, convert Icelandic spellings to approximate IPA, and hear words read aloud. Resembles a conlang wiki.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#faf8f4;--fg:#222;--mut:#777;--card:#fff;--ac:#7a4b1e;--bd:#e3ddd2;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#1b1a18;--fg:#eee;--mut:#999;--card:#25231f;--ac:#e0a766;--bd:#3a362f}}
+:root[data-theme=dark]{--bg:#1b1a18;--fg:#eee;--mut:#999;--card:#25231f;--ac:#e0a766;--bd:#3a362f}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:12px}
+nav{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+button,input,select,textarea{font:inherit;color:var(--fg);background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:8px}
+button{cursor:pointer}button.on,button.p{background:var(--ac);color:var(--bg);border-color:var(--ac)}
+input,textarea,select{width:100%;box-sizing:border-box}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.item{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:6px 0;cursor:pointer}
+.item small,.mut{color:var(--mut)}.g{height:30px;color:var(--ac)}.g.big{height:56px}
+svg path{fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px}
+.cell{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px;text-align:center}
+.cell .g{height:50px}
+.flag{color:#c33;font-size:13px}
+dialog{width:min(92vw,560px);background:var(--bg);color:var(--fg);border:1px solid var(--bd);border-radius:12px;padding:14px}
+label{display:block;font-size:13px;color:var(--mut);margin-top:8px}
+</style></head><body><main>
+<nav id="nav"></nav><div id="v"></div>
+<dialog id="d"></dialog></main>
+<script>
+const G={a:"M5 1V15M5 5L1 9M5 5L9 9",e:"M5 1V15M5 8L9 4",i:"M5 1V15M2 5L5 2L8 5",o:"M5 1V15M5 3L9 8L5 13",u:"M5 1V15M1 3L5 8",ö:"M5 1V15M2 12L5 15L8 12",ei:"M2 1V15M2 3L8 8L2 13",k:"M2 1V15M2 8L8 2M2 8L8 14",s:"M5 1V15M1 4L5 9M9 4L5 9",sh:"M1 1L9 15M9 1L1 15",r:"M2 1V15M2 1L8 5L2 9L8 15",þ:"M2 1V15M2 4L8 8L2 12",ð:"M2 8L8 3M2 8L8 13M8 1V15",f:"M5 1V15M5 6L1 3M5 10L1 7",v:"M1 1L5 15L9 1",m:"M1 15V1L5 8L9 1V15",n:"M1 15V1L9 15V1",g:"M9 1H1V15H9V9",ll:"M3 1V15M7 1V15",t:"M5 1V15M1 3H9",d:"M5 1V15M1 3H9M1 7H9",p:"M2 1V15M2 2H7L9 5L7 8H2"};
+const AC={á:'a',é:'e',í:'i',ó:'o',ú:'u',æ:'a'};
+const IPA={a:'a',e:'ɛ',i:'ɪ',o:'ɔ',u:'ʏ',ö:'œ',ei:'ei',k:'kʰ',s:'s',sh:'ʃ',r:'r',þ:'θ',ð:'ð',f:'f',v:'v',m:'m',n:'n',g:'k',ll:'tl',t:'tʰ',d:'t',p:'pʰ',á:'au',é:'jɛ',í:'i',ó:'ou',ú:'u',l:'l'};
+function tok(w){w=w.toLowerCase().replace(/[^a-zþðáéíóúöæ]/g,'');const o=[];for(let i=0;i<w.length;){const t=w.substr(i,2);if(['sh','ll','ei'].includes(t)){o.push(t);i+=2}else o.push(w[i++])}return o}
+function glyphs(w,h=''){return tok(w).map(c=>{const b=AC[c]||c,ac=c in AC&&c!='æ';const p=G[b]||G[b=='l'?'ll':''];return p?`<svg class="g ${h}" viewBox="0 -4 10 20" style="width:${h?28:15}px">${ac?'<path d="M3 -1L7 -3"/>':''}<path d="${p}"/></svg>`:`<span>${c}</span>`}).join('')}
+function ipa(w){return '/'+tok(w).map(c=>IPA[c]||'?').join('')+'/'}
+// source of truth = handwritten pages. flag=1 -> reading unsure
+const RAW=`maybe|fon|||yes|fo|1||no|ifo|1||I|ein||||you (sing.)|ka||||he|koð||||she|kað||||they/it (he)|kið|1||it (object)|keiða|1||you (pl.)|kadirð|1||we|entda|1||they (he)|koðin|||they (she)|kaðin|||they (it)|kiðin|||my|sall||||is|þo||||be (to be)|sandt|1||what|þin||||who|þana||||when|þanun|||why|þon||||where|þar||||would|þöns|||danger|tras|1||copper|kofonall|||mine (the place)|framdti|1||abandoned|saðri|1||enter|eimis|||risk|fontras|||legend|misdtim|1||something|einiðð|1||hide|þeir|1||complex|þreimifð|1||tunnel|þrunu|1||want|þir|1||too|sig|||old|iprin|||more|freim|||much|seirða|||must|ðun|1||person|þall|||never|ibra|||right|salla|||new|þrin|||light|llin|||speak|eiðr|1||year|éra|||dead|þrein|||death|þreið|||hear|freim|||real|rein|||might|þrom|||work|sigmi|||should|shein|||room|þreintall|||place|þrein|1||woman|ðatall|1||because|eina|||world|umþri|||end|idrin|||nothing|opig|||arm|far|||night|einþri|||voice|þruna|||left|saðra|||war|eiðri|||dark|illin|||be (is-at)|shi|1||and|ön|1||to|þei|||in|tall|||not|gana|||have|irn|1||that|rak|||with|kandé|||for?|keishi|1||do|þan|||but|ka|||say|shín|||on (on top)|tir|||at|don|1||this|ðun|||from|nut|||all|fvak|1||there|rar|1||by|úfr|1||so|fvr|1||some|einrus|1||out|tag|||go|kun|||or|an|||will|þrei|||know|shum|||see|rin|||up|sir|||come|ön|||if|tin|||then|þím|||into|frun|||like|kani|||look|mun|||think|ésk|1||can|þé|||now|ti|||make|neifð|||any|kafti|||man|otall|||get|kifv|1||time|dsuka|1||more|örð|1||about|kédi|1||down|isir|||take|sheis|||other|inra|||wear|rash|||good|san|||only|sall|||hand|fardin|||over|ægor|1||long|deið|||than|kin|||tell|mant|1||very|ram|1||before|eifdið|1||well|tim|||life|freiði|||here|keir|||thing|þicð|1||through|ögr|||find|tein|||give|kaði|||ask|kill|||feel|urð|1||after|kidi|||again|ör|||seems|soð|||own|þon|||great|sein|||turn|kérð|1`;
+const SEED=RAW.split('||').map((r,i)=>{const[en,l,f]=r.split('|');return{id:'s'+i,lat:l,en:en,ipa:ipa(l),pos:'',def:'',ex:'',gram:'',syn:'',ant:'',ety:'',notes:f=='1'?'⚠ handwriting/transcription unclear – verify against the page':'',flag:f=='1'}});
+let D;try{D=JSON.parse(localStorage.getItem('dict'))}catch(e){}if(!D)D=SEED;
+const save=()=>{try{localStorage.setItem('dict',JSON.stringify(D))}catch(e){}};
+let tab='dict',q='',sort='lat';
+const $=s=>document.querySelector(s),v=$('#v'),dl=$('#d');
+const esc=s=>(s||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function nav(){$('#nav').innerHTML=[['dict','Dictionary'],['alpha','Alphabet'],['pron','Pronunciation'],['data','Data']].map(([k,n])=>`<button class="${tab==k?'on':''}" onclick="tab='${k}';nav();render()">${n}</button>`).join('')}
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='is-IS';speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function render(){if(tab=='dict'){const L=D.filter(e=>JSON.stringify(e).toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(a[sort]||'').localeCompare(b[sort]||''));
+v.innerHTML=`<div class="row"><input id="q" placeholder="Search words, English, definitions…" value="${esc(q)}" oninput="q=this.value;render();$('#q').focus()"><select onchange="sort=this.value;render()"><option value="lat" ${sort=='lat'?'selected':''}>Sort: language</option><option value="en" ${sort=='en'?'selected':''}>Sort: English</option></select></div><div class="row"><button class="p" onclick="edit()">+ Add word</button></div><p class="mut">${L.length} entries</p>`+L.map(e=>`<div class="item" onclick="show('${e.id}')"><div>${glyphs(e.lat)}<br><b>${esc(e.lat)}</b> <small>${esc(e.en)}</small></div><span class="flag">${e.flag?'⚠':''}</span></div>`).join('')}
+else if(tab=='alpha'){v.innerHTML=`<p class="mut">Letters here are my placeholder shapes. Your handwritten designs can replace them later. All words use these shapes, so changing one updates everywhere.</p><div class="grid">`+Object.keys(G).concat(['á','é','í','ó','ú']).map(k=>`<div class="cell">${glyphs(k,'big')}<br><b>${k}</b><br><small>${IPA[k]||''}</small></div>`).join('')+'</div>'}
+else if(tab=='pron'){v.innerHTML=`<label>Source language</label><select><option>Icelandic (rule-based, approximate)</option></select><label>Word</label><input id="pw" oninput="pr()"><div id="po"></div>`}
+else v.innerHTML=`<div class="row"><button onclick="exp()">Export JSON</button><button onclick="$('#f').click()">Import JSON</button></div><input type="file" id="f" hidden onchange="imp(this)"><div class="row"><button onclick="if(confirm('Reset to the transcribed pages?')){D=SEED;save();tab='dict';nav();render()}">Reset to seed</button><button onclick="document.documentElement.dataset.theme=document.documentElement.dataset.theme=='dark'?'light':'dark'">Toggle theme</button></div><p class="mut">Data lives in this browser only. Export regularly. Cross-device sync options (a GitHub-file sync or a free database) come later.</p>`}
+function pr(){const w=$('#pw').value;$('#po').innerHTML=w?`<p style="font-size:24px">${ipa(w)}</p><div>${glyphs(w,'big')}</div><p class="mut">Approximate. Icelandic pre-aspiration, ð/þ and g/k voicing depend on context, so check manually.</p>`:''}
+function show(id){const e=D.find(x=>x.id==id);dl.innerHTML=`<div>${glyphs(e.lat,'big')}</div><h2>${esc(e.lat)} <small class="mut">${esc(e.ipa)}</small></h2><button onclick="say('${esc(e.lat)}')">🔊 Read aloud</button><p><b>${esc(e.en)}</b> ${esc(e.pos)}</p>`+[['Definition','def'],['Examples','ex'],['Grammar','gram'],['Synonyms','syn'],['Antonyms','ant'],['Etymology','ety'],['Notes','notes']].map(([n,k])=>e[k]?`<label>${n}</label><div>${esc(e[k])}</div>`:'').join('')+`<div class="row"><button onclick="edit('${id}')">Edit</button><button onclick="if(confirm('Delete?')){D=D.filter(x=>x.id!='${id}');save();dl.close();render()}">Delete</button><button onclick="dl.close()">Close</button></div>`;dl.showModal()}
+function edit(id){const e=D.find(x=>x.id==id)||{};const F=[['lat','Word (Latin transcription)'],['en','English'],['ipa','IPA'],['pos','Word type'],['def','Definition'],['ex','Examples'],['gram','Grammar / inflections'],['syn','Synonyms'],['ant','Antonyms'],['ety','Etymology'],['notes','Notes']];
+dl.innerHTML=F.map(([k,n])=>`<label>${n}</label>${k=='def'||k=='ex'||k=='gram'||k=='notes'?`<textarea id="f_${k}" rows="2">${esc(e[k])}</textarea>`:`<input id="f_${k}" value="${esc(e[k])}">`}`).join('')+`<div class="row"><button class="p" onclick="sv('${id||''}')">Save</button><button onclick="dl.close()">Cancel</button></div>`;if(!dl.open)dl.showModal()}
+function sv(id){const o=id?D.find(x=>x.id==id):{id:'n'+Date.now()};['lat','en','ipa','pos','def','ex','gram','syn','ant','ety','notes'].forEach(k=>o[k]=$('#f_'+k).value);if(!o.ipa)o.ipa=ipa(o.lat);if(!id)D.push(o);save();dl.close();render()}
+function exp(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(D,null,1)],{type:'application/json'}));a.download='dictionary.json';a.click()}
+function imp(i){const r=new FileReader();r.onload=()=>{try{D=JSON.parse(r.result);save();tab='dict';nav();render()}catch(e){alert('Invalid file')}};r.readAsText(i.files[0])}
+nav();render();
+</script></body></html>
